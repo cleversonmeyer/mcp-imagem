@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: mcp-imagem
+    runtime: docker
+    plan: free
+    healthCheckPath: /saude
+    envVars:
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: MCP_TOKEN
+        generateValue: true
+      - key: IMAGE_MODEL
+        value: gpt-image-2

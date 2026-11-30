@@ -1,0 +1,4 @@
+mcp==1.30.0
+openai>=3.60,<4
+pillow>=11
+uvicorn>=0.30
