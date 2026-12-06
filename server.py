@@ -60,6 +60,30 @@ def _miniatura(dados: bytes) -> str:
     return base64.b64encode(buffer.getvalue()).decode()
 
 
+# Preços do gpt-image-2 em US$ por milhão de tokens (tabela da OpenAI)
+PRECO_TEXTO_ENTRADA = float(os.environ.get("PRECO_TEXTO_ENTRADA", "5"))
+PRECO_IMAGEM_ENTRADA = float(os.environ.get("PRECO_IMAGEM_ENTRADA", "8"))
+PRECO_IMAGEM_SAIDA = float(os.environ.get("PRECO_IMAGEM_SAIDA", "30"))
+COTACAO_DOLAR = float(os.environ.get("COTACAO_DOLAR", "0"))
+
+
+def _consumo(uso) -> str:
+    if uso is None:
+        return ""
+    entrada = getattr(uso, "input_tokens", 0) or 0
+    saida = getattr(uso, "output_tokens", 0) or 0
+    detalhes = getattr(uso, "input_tokens_details", None)
+    texto_in = getattr(detalhes, "text_tokens", entrada) if detalhes else entrada
+    imagem_in = getattr(detalhes, "image_tokens", 0) if detalhes else 0
+    custo = (texto_in * PRECO_TEXTO_ENTRADA + imagem_in * PRECO_IMAGEM_ENTRADA
+             + saida * PRECO_IMAGEM_SAIDA) / 1_000_000
+    linha = (f"\n\nConsumo: {entrada} tokens de entrada e {saida} tokens de saída. "
+             f"Custo estimado: US$ {custo:.4f}")
+    if COTACAO_DOLAR > 0:
+        linha += f" (cerca de R$ {custo * COTACAO_DOLAR:.2f})"
+    return linha + "."
+
+
 def _limpar_antigas() -> None:
     limite = time.time() - IMAGE_TTL_SECONDS
     for arquivo in IMAGE_DIR.iterdir():
@@ -108,6 +132,7 @@ def gerar_imagem(
     texto = "Imagens geradas. Links para download (válidos por 24 h):\n" + "\n".join(links)
     if getattr(resposta, "data", None) and getattr(resposta.data[0], "revised_prompt", None):
         texto += f"\n\nPrompt revisado pelo modelo: {resposta.data[0].revised_prompt}"
+    texto += _consumo(getattr(resposta, "usage", None))
     return [TextContent(type="text", text=texto), *previas]
 
 

@@ -38,6 +38,7 @@ Para testar, peça: *"Gere com o GPT uma imagem de raízes de milho colonizadas 
 ## Ajustes
 
 - **Trocar de modelo:** defina a variável `IMAGE_MODEL`, por exemplo `gpt-image-1.5` ou `gpt-image-1-mini` (mais barato).
+- **Custo em reais:** defina a variável `COTACAO_DOLAR` (por exemplo, `5.40`) para que cada imagem informe também o custo estimado em R$.
 - **Parâmetros da ferramenta:** tamanho (quadrado, paisagem, retrato), qualidade (`low` a `high`), formato (`png`, `jpeg`, `webp`) e quantidade (1 a 4).
 - **Teste local:**
   ```bash
