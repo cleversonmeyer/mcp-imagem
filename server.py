@@ -23,7 +23,6 @@ from mcp.types import ImageContent, TextContent
 from mcp.server.transport_security import TransportSecuritySettings
 from openai import OpenAI
 from PIL import Image as PILImage
-from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import FileResponse, JSONResponse, PlainTextResponse
 from starlette.routing import Route
 
@@ -124,16 +123,36 @@ async def saude(_request):
     return JSONResponse({"status": "ok", "modelo": IMAGE_MODEL})
 
 
-class ExigirToken(BaseHTTPMiddleware):
-    """Protege o endpoint /mcp; downloads e /saude ficam abertos."""
+class ExigirToken:
+    """Protege o endpoint /mcp; downloads e /saude ficam abertos.
 
-    async def dispatch(self, request, call_next):
-        if request.url.path.startswith("/mcp"):
-            recebido = request.headers.get("authorization", "")
-            esperado = f"Bearer {MCP_TOKEN}"
-            if not secrets.compare_digest(recebido, esperado):
-                return JSONResponse({"erro": "não autorizado"}, status_code=401)
-        return await call_next(request)
+    O token é aceito de duas formas:
+      - cabeçalho  Authorization: Bearer <MCP_TOKEN>
+      - na URL     https://servidor/t/<MCP_TOKEN>/mcp
+    """
+
+    def __init__(self, app):
+        self.app = app
+        self.prefixo = f"/t/{MCP_TOKEN}"
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http":
+            caminho = scope["path"]
+            autorizado = False
+            if caminho.startswith(self.prefixo + "/"):
+                caminho = caminho[len(self.prefixo):]
+                scope = dict(scope, path=caminho, raw_path=caminho.encode())
+                autorizado = True
+            elif caminho.startswith("/t/"):
+                await JSONResponse({"erro": "não autorizado"}, status_code=401)(scope, receive, send)
+                return
+            if caminho.startswith("/mcp") and not autorizado:
+                cabecalhos = dict(scope.get("headers") or [])
+                recebido = cabecalhos.get(b"authorization", b"").decode()
+                if not secrets.compare_digest(recebido, f"Bearer {MCP_TOKEN}"):
+                    await JSONResponse({"erro": "não autorizado"}, status_code=401)(scope, receive, send)
+                    return
+        await self.app(scope, receive, send)
 
 
 app = mcp.streamable_http_app()

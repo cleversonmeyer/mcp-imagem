@@ -24,12 +24,14 @@ No plano gratuito, o serviço hiberna depois de 15 min sem uso, e a primeira cha
 
 ## 3. Adicionar no Claude
 
-1. Vá em Customize > Connectors > **Add custom connector**.
-2. Nome: `GPT Imagem`. URL: `https://SEU-SERVICO.onrender.com/mcp`
-3. Em Request headers, adicione:
-   - Nome: `Authorization`
-   - Valor: `Bearer SEU_MCP_TOKEN`
-4. Salve e ative o conector na conversa.
+1. Abra claude.ai/customize/connectors no navegador e clique em **Add custom connector**.
+2. Nome: `GPT Imagem`.
+3. URL, com o token dentro do endereço:
+   `https://SEU-SERVICO.onrender.com/t/SEU_MCP_TOKEN/mcp`
+4. Em Authentication, se houver a opção, escolha **No sign-in**.
+5. Clique em **Add** e ative o conector na conversa pelo botão **+** > **Connectors**.
+
+Se a sua conta tiver o campo **Request headers**, também funciona usar a URL `https://SEU-SERVICO.onrender.com/mcp` com o cabeçalho `Authorization: Bearer SEU_MCP_TOKEN`.
 
 Para testar, peça: *"Gere com o GPT uma imagem de raízes de milho colonizadas por fungos micorrízicos, estilo ilustração científica."*
 
